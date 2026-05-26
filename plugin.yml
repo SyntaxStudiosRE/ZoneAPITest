@@ -1,0 +1,17 @@
+name: ZoneAPITest
+main: zoneapitest\ZoneAPITest
+version: 1.0.0
+author: Gio
+api: 5.0.0
+description: Plugin de prueba para ZoneAPI
+
+# ZoneAPI debe estar instalado
+depend: [ZoneAPI]
+
+# Los comandos se registran programáticamente en ZoneAPITest.php (onEnable)
+# igual que en hcf-core-monster — NO se declaran aquí para evitar doble registro.
+
+permissions:
+  zoneapitest.zone:
+    default: op
+    description: Acceso a comandos de ZoneAPI Test
