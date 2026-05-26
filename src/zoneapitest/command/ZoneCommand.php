@@ -141,8 +141,11 @@ final class ZoneCommand extends Command {
             $sender->sendMessage("§a✔ Zona '§f{$name}§a' creada desde selección wand.");
             $sender->sendMessage("§7  Tipo: §f{$type->getName()} §7| Tamaño: §f{$dims['x']}×{$dims['z']} §7bloques");
 
-            // Limpiar selección tras crear la zona
-            $session->reset();
+            // Limpiar sesión — el API destruye las torres automáticamente
+            $selectionMgr->clearSession($sender);
+
+            // Quitar el wand del inventario (igual que HCF al confirmar claim)
+            $this->removeWandFromInventory($sender);
             return;
         }
 
@@ -364,5 +367,28 @@ final class ZoneCommand extends Command {
         $sender->sendMessage("§f/ztest flag §e<n> <add|del> <flag>    §7— Gestiona flags");
         $sender->sendMessage("§f/ztest meta §e<n> <clave> [val]       §7— Lee/escribe metadata");
         $sender->sendMessage("§f/ztest types                         §7— Lista tipos registrados");
+    }
+
+    // ── Internos ─────────────────────────────────────────────────────
+
+    /**
+     * Quita el wand del inventario del jugador al confirmar la creación de una zona.
+     * El item se identifica por tipo (coincide con wand_item del config).
+     */
+    private function removeWandFromInventory(Player $player): void {
+        $config  = ZoneAPI::getInstance()->getConfig();
+        $wandId  = $config->getNested('selection.wand_item', 'wooden_axe');
+        $wandItem = \pocketmine\item\StringToItemParser::getInstance()->parse($wandId);
+
+        if ($wandItem === null) return;
+
+        $inventory = $player->getInventory();
+
+        foreach ($inventory->getContents() as $slot => $item) {
+            if ($item->getTypeId() === $wandItem->getTypeId()) {
+                $inventory->clear($slot);
+                break; // Solo quitar el primer wand encontrado
+            }
+        }
     }
 }
